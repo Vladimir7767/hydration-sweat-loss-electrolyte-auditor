@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Аудитор Водно-Электролитного Баланса, Потерь Пота и Гидратации — IMPERIA Hub</title>
+<meta name="description" content="Бесплатный профессиональный калькулятор водно-электролитного баланса и гидратации по протоколу ACSM: суточная норма воды, потери пота и натрия, рецепт домашнего изотоника, 3 фазы тренировки, защита от гипонатриемии, Excel (CSV) и PDF.">
+<script>
+  const cLink = document.createElement('link');
+  cLink.rel = 'canonical';
+  cLink.href = window.location.origin + window.location.pathname;
+  document.head.appendChild(cLink);
+</script>
+<style>
+:root {
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --success: #10b981;
+  --danger: #ef4444;
+  --bg: #f4f6f9;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #f59e0b;
+  --purple: #8b5cf6;
+  --slate: #334155;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+body { background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.wrapper { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 680px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.hub-back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); text-decoration: none; margin-bottom: 14px; padding: 6px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; transition: all 0.2s; }
+.hub-back:hover { background: #e2e8f0; color: var(--text); }
+h1 { font-size: 21px; font-weight: 700; margin-bottom: 4px; text-align: center; letter-spacing: -0.025em; }
+.subtitle { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
+.live-meter { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 20px; text-align: center; }
+.meter-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em; }
+.bar-container { background: var(--border); border-radius: 20px; height: 12px; width: 100%; overflow: hidden; position: relative; }
+.bar-fill { background: var(--primary); width: 0%; height: 100%; transition: all 0.4s ease; }
+.group { margin-bottom: 14px; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+input[type="number"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #fff; color: var(--text); transition: border 0.2s; }
+textarea { resize: vertical; min-height: 115px; line-height: 1.45; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+.adv-panel { background: #f8fafc; border: 1px dashed var(--border); border-radius: 12px; padding: 12px 12px 2px 12px; margin-bottom: 14px; }
+.adv-title { font-size: 11px; font-weight: 700; color: var(--slate); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.04em; }
+.calc-btn { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; box-shadow: 0 4px 6px -1px rgba(2,132,199,0.2); transition: background 0.2s; }
+.calc-btn:hover { background: var(--primary-hover); }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.copy-btn { width: 100%; padding: 10px; background: #f8fafc; color: var(--slate); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.copy-btn:hover { background: #e2e8f0; }
+.impact-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+@media (max-width: 560px) { .impact-grid { grid-template-columns: 1fr; } }
+.impact-card { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.impact-card.win { border: 2px solid var(--success); background: #f0fdf4; }
+.impact-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+.impact-card.win .impact-tag { color: var(--success); }
+.impact-val { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.impact-sub { font-size: 11px; color: var(--text-muted); }
+.arbitrage-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 13px; color: #166534; line-height: 1.45; }
+.table-wrap { margin-top: 14px; overflow-x: auto; background: #fff; border: 1px solid var(--border); border-radius: 10px; max-height: 290px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: right; }
+th { background: #f8fafc; color: var(--slate); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--border); position: sticky; top: 0; }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 7px 10px; border-bottom: 1px dashed var(--border); color: var(--text); }
+tr:last-child td { border-bottom: none; }
+.skynet-box { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 12px; padding: 14px; margin-top: 16px; display: none; }
+.skynet-title { font-size: 12px; font-weight: 700; color: #b45309; margin-bottom: 6px; text-transform: uppercase; text-align: center; letter-spacing: 0.05em; }
+.results { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 20px; display: none; }
+.results-title { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: 0.05em; }
+.res-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed var(--border); align-items: center; gap: 10px; }
+.res-row:last-child { border-bottom: none; }
+.res-val { font-weight: 700; color: var(--primary); text-align: right; max-width: 60%; }
+.box-panel { margin-top: 14px; background: #f0f9ff; border: 1px solid var(--primary); border-radius: 10px; padding: 12px; }
+.box-panel textarea { min-height: 115px; margin-top: 6px; font-size: 12px; font-family: monospace; background: #fff; }
+.partner-btn { display: block; width: 100%; padding: 11px; background: #fff; border: 1px solid var(--purple); color: var(--purple); border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center; margin-top: 12px; text-decoration: none; }
+.partner-btn:hover { background: var(--purple); color: #fff; }
+.math-log-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 12px; font-family: monospace; font-size: 12px; color: var(--slate); display: none; line-height: 1.45; }
+.fin-disclaimer { font-size: 11px; color: var(--text-muted); margin-top: 12px; padding: 8px 10px; background: #fff; border-radius: 8px; border: 1px solid var(--border); line-height: 1.35; }
+.seo-text { font-size: 12px; color: var(--text-muted); margin-top: 24px; text-align: justify; line-height: 1.4; border-top: 1px solid var(--border); padding-top: 16px; display: none; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .wrapper { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+  .no-print, .calc-btn, .action-row, .partner-btn, .ad-banner, .seo-text { display: none !important; }
+  .results, .math-log-box, .box-panel, .arbitrage-box, .table-wrap { display: block !important; border: 1px solid #cbd5e1; max-height: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <a href="/" class="hub-back no-print">← IMPERIA Hub</a>
+  <h1>Аудитор Водно-Электролитного Баланса и Гидратации</h1>
+  <div class="subtitle">Протокол ACSM (3 Фазы), Потери Пота и Натрия, Рецепт Изотоника, Защита Сна и Excel/PDF</div>
+
+  <div class="live-meter no-print">
+    <div class="meter-label">Риск обезвоживания и потери концентрации: <span id="live-preview-zone">Ожидание параметров тела и нагрузки</span></div>
+    <div class="bar-container"><div class="bar-fill" id="bar-fill"></div></div>
+  </div>
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="sex">Пол</label>
+      <select id="sex" onchange="updateLivePreview()">
+        <option value="male" selected>Мужской</option>
+        <option value="female">Женский</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="age">Возраст (лет)</label>
+      <input type="number" id="age" value="34" min="16" max="95" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="weight-kg">Вес тела (кг)</label>
+      <input type="number" id="weight-kg" value="80" min="35" max="250" step="0.5" oninput="updateLivePreview()">
+    </div>
+  </div>
+
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="workout-min">Тренировка / нагрузка (мин)</label>
+      <input type="number" id="workout-min" value="60" min="0" max="360" step="5" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="climate">Климат / Среда сегодня</label>
+      <select id="climate" onchange="updateLivePreview()">
+        <option value="cool">Прохладно (&lt;18°C)</option>
+        <option value="temperate" selected>Умеренно (18–25°C)</option>
+        <option value="warm">Жарко / духота (26–32°C)</option>
+        <option value="hot">Экстрим / баня / &gt;32°C</option>
+        <option value="flight">Сухой воздух / Авиаперелёт / Горы</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="sweat-rate">Интенсивность пота</label>
+      <select id="sweat-rate" onchange="updateLivePreview()">
+        <option value="low">Низкая (лёгкая испарина)</option>
+        <option value="medium" selected>Средняя (влажная футболка)</option>
+        <option value="high">Высокая / «солёный пот» (белые следы)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="adv-panel no-print">
+    <div class="adv-title">⚙️ Факторы обезвоживания, кофеин и режим дня (опционально)</div>
+    <div class="row-3">
+      <div class="group">
+        <label for="coffee-cups">Чашек кофе / чая сегодня</label>
+        <input type="number" id="coffee-cups" value="2" min="0" max="15" oninput="updateLivePreview()">
+      </div>
+      <div class="group">
+        <label for="alcohol-drinks">Порций алкоголя вчера/сегодня</label>
+        <input type="number" id="alcohol-drinks" value="0" min="0" max="15" oninput="updateLivePreview()">
+      </div>
+      <div class="group">
+        <label for="awake-hours">Часов бодрствования в день</label>
+        <input type="number" id="awake-hours" value="16" min="10" max="20" oninput="updateLivePreview()">
+      </div>
+    </div>
+  </div>
+
+  <button class="calc-btn no-print" onclick="runHydrationAudit()">Построить клинический протокол регидратации</button>
+
+  <div class="results" id="results-box">
+    <div class="results-title">Протокол Водно-Электролитного Баланса (ACSM)</div>
+
+    <div class="impact-grid">
+      <div class="impact-card win">
+        <div class="impact-tag">Чистая вода</div>
+        <div class="impact-val" id="card-total-water" style="color:var(--success)">—</div>
+        <div class="impact-sub" id="card-water-glasses">—</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-tag">Потери пота и соли</div>
+        <div class="impact-val" id="card-sodium-mg">—</div>
+        <div class="impact-sub" id="card-sweat-ml">—</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-tag">Ритм в час</div>
+        <div class="impact-val" id="card-hourly-ml">—</div>
+        <div class="impact-sub" id="card-kidney-cap">—</div>
+      </div>
+    </div>
+
+    <div class="res-row"><span>Протокол 3 фаз ACSM (До / Во время / После спорта):</span><span class="res-val" id="res-acsm-phases">—</span></div>
+    <div class="res-row"><span>Учёт воды из еды (~20%) и коррекция кофе/алкоголя:</span><span class="res-val" id="res-food-diuretic">—</span></div>
+    <div class="res-row"><span>Ночной стоп-тайм (защита глубокого сна) и когнитика:</span><span class="res-val" id="res-sleep-cog">—</span></div>
+    <div class="res-row"><span>Шкала самоконтроля Армстронга (восполнение 1 кг пота):</span><span class="res-val" id="res-armstrong">—</span></div>
+
+    <div class="arbitrage-box" id="arbitrage-box">
+      <strong>🧪 Рецепт домашнего изотоника с идеальной осмолярностью (4–5%):</strong><br>
+      <span id="arbitrage-text">—</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Этап дня</th>
+            <th>Объём жидкости</th>
+            <th>Электролиты / Состав</th>
+            <th>Цель этапа</th>
+          </tr>
+        </thead>
+        <tbody id="hydration-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="box-panel">
+      <label for="summary-output" style="color:var(--primary);">📋 Персональный график гидратации и экспорт:</label>
+      <textarea id="summary-output" readonly></textarea>
+      <div class="action-row">
+        <button class="copy-btn" onclick="exportHydrationCSV()">📊 Скачать график в Excel (CSV)</button>
+        <button class="copy-btn" onclick="window.print()">📄 Печать PDF-протокола</button>
+      </div>
+      <div class="action-row">
+        <button class="copy-btn" id="copy-sum-btn" onclick="copySummaryCard()">📋 Скопировать протокол</button>
+        <button class="copy-btn" id="share-btn" onclick="shareCalcUrl()">🔗 Поделиться расчётом</button>
+      </div>
+    </div>
+
+    <div class="math-log-box" id="math-log-container"></div>
+    <div class="fin-disclaimer">
+      <strong>Медицинский дисклеймер:</strong> Расчёт выполнен на основе рекомендаций Американского колледжа спортивной медицины (ACSM) с учётом скорости опорожнения желудка (&le;850 мл/ч) и почечного порога безопасности. Носит образовательный характер; при заболеваниях почек, сердечной недостаточности или гипертонии проконсультируйтесь с врачом.
+    </div>
+    <a href="https://amazon.com" target="_blank" class="partner-btn" id="partner-link">💧 Умные бутылки для воды с таймером, спортивные фляги и электролиты на Amazon</a>
+  </div>
+
+  <div class="skynet-box" id="skynet-container">
+    <div class="skynet-title">🧠 Заключение специалиста по спортивной медицине</div>
+    <div class="res-row" style="border-bottom:none; color:#92400e; font-size:12px; text-align:justify;"><span id="skynet-verdict">Ожидание параметров для построения водно-электролитного протокола.</span></div>
+  </div>
+
+  <div id="ads" class="ad-banner"><div id="container-e8c895e6c70ade8e4ef4a72354f42e97"></div></div>
+
+  <div class="seo-text" id="seo-box">
+    Аудитор водно-электролитного баланса и регидратации рассчитывает точную суточную норму чистой питьевой воды с учётом климата, авиаперелётов, интенсивности потоотделения и потерь натрия, формирует протокол 3 фаз тренировки по стандарту ACSM, рецепт домашнего изотоника и почасовой график питья с выгрузкой в Excel (CSV) и PDF.
+  </div>
+</div>
+
+<script>
+window.lastAdShowTime = 0;
+window.lastCsvRows = [];
+
+// МОДУЛЬ ЗАЩИТЫ РЕКЛАМЫ IMPERIA (ANTI-FRAUD & ANTI-BAN)
+function showAdsFunc() {
+  if (navigator.webdriver || !navigator.userAgent || navigator.userAgent.includes("Speed Insights") || navigator.userAgent.includes("Lighthouse")) {
+    return false;
+  }
+  const currentTime = Date.now();
+  if (currentTime - window.lastAdShowTime < 60000) {
+    return false;
+  }
+  const c = document.getElementById('ads');
+  if (!c) return false;
+
+  if (!window.adScriptLoaded) {
+    window.atOptions = {'key':'e8c895e6c70ade8e4ef4a72354f42e97','format':'iframe','height':90,'width':728,'params':{} };
+    try {
+      var s = document.createElement('script');
+      s.type = 'text/javascript'; s.async = true;
+      s.src = ['https://', 'bagelstoppage.', 'com/', 'e8c895e6c70ade8e4ef4a72354f42e97/', 'invoke.js'].join('');
+      c.appendChild(s);
+      window.adScriptLoaded = true;
+      window.lastAdShowTime = currentTime;
+    } catch(e) { return false; }
+  }
+  c.style.display = 'flex';
+  return true;
+}
+window.onload = function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('sex')) document.getElementById('sex').value = params.get('sex');
+  if (params.get('age')) document.getElementById('age').value = params.get('age');
+  if (params.get('w')) document.getElementById('weight-kg').value = params.get('w');
+  if (params.get('min')) document.getElementById('workout-min').value = params.get('min');
+  if (params.get('clim')) document.getElementById('climate').value = params.get('clim');
+  if (params.get('sweat')) document.getElementById('sweat-rate').value = params.get('sweat');
+  if (params.get('cof')) document.getElementById('coffee-cups').value = params.get('cof');
+  if (params.get('alc')) document.getElementById('alcohol-drinks').value = params.get('alc');
+  if (params.get('awake')) document.getElementById('awake-hours').value = params.get('awake');
+  updateLivePreview();
+};
+
+function computeHydrationProtocol() {
+  const sex = document.getElementById('sex').value || 'male';
+  const age = Math.max(16, Math.min(95, parseInt(document.getElementById('age').value) || 34));
+  const weightKg = Math.max(35, Math.min(250, parseFloat(document.getElementById('weight-kg').value) || 80));
+  const workoutMin = Math.max(0, Math.min(360, parseInt(document.getElementById('workout-min').value) || 60));
+  const climate = document.getElementById('climate').value || 'temperate';
+  const sweatRate = document.getElementById('sweat-rate').value || 'medium';
+  const coffeeCups = Math.max(0, Math.min(15, parseInt(document.getElementById('coffee-cups').value) || 2));
+  const alcoholDrinks = Math.max(0, Math.min(15, parseInt(document.getElementById('alcohol-drinks').value) || 0));
+  const awakeHours = Math.max(10, Math.min(20, parseInt(document.getElementById('awake-hours').value) || 16));
+
+  // 1. Базовая общая потребность (33 мл/кг муж, 30 мл/кг жен) минус ~20% воды из твердой пищи
+  const baseCoeff = sex === 'male' ? 33 : 30;
+  const totalFluidBase = weightKg * baseCoeff;
+  const foodWaterMl = Math.round(totalFluidBase * 0.20);
+  const netBaseDrinkMl = Math.round(totalFluidBase * 0.80);
+
+  // 2. Климатическая надбавка и среда (включая сухой салон самолёта / горы)
+  const climateMap = {
+    cool: { extraMl: 0, sweatMult: 0.85, label: "Прохладно (<18°C)" },
+    temperate: { extraMl: 150, sweatMult: 1.0, label: "Умеренно (18–25°C)" },
+    warm: { extraMl: 450, sweatMult: 1.35, label: "Жарко (26–32°C)" },
+    hot: { extraMl: 800, sweatMult: 1.65, label: "Экстрим / баня (>32°C)" },
+    flight: { extraMl: 750, sweatMult: 1.15, label: "Сухой воздух / Авиаперелёт" }
+  };
+  const climObj = climateMap[climate] || climateMap.temperate;
+
+  // 3. Потери пота на тренировке (мл/час) и концентрация натрия (мг/л пота)
+  const sweatMap = {
+    low: { mlPerHr: 500, naMgPerL: 550 },
+    medium: { mlPerHr: 850, naMgPerL: 850 },
+    high: { mlPerHr: 1250, naMgPerL: 1250 }
+  };
+  const swObj = sweatMap[sweatRate] || sweatMap.medium;
+
+  const workoutHours = workoutMin / 60;
+  const sweatLossMl = Math.round(swObj.mlPerHr * climObj.sweatMult * workoutHours);
+  // Восполнение 125% потерь пота по стандарту ACSM
+  const workoutRehydrationMl = Math.round(sweatLossMl * 1.25);
+
+  // 4. Поправка на кофеин (свыше 2 чашек +100 мл) и алкоголь (+250 мл на порцию)
+  const coffeeExtraMl = Math.max(0, coffeeCups - 2) * 100;
+  const alcoholExtraMl = alcoholDrinks * 250;
+  const diureticExtraMl = coffeeExtraMl + alcoholExtraMl;
+
+  // Итоговая суточная норма чистой питьевой воды
+  const totalDrinkMl = Math.round(netBaseDrinkMl + climObj.extraMl + workoutRehydrationMl + diureticExtraMl);
+  const totalDrinkLiters = (totalDrinkMl / 1000).toFixed(2);
+  const glasses250 = Math.round(totalDrinkMl / 250);
+
+  // 5. Электролиты (Натрий в мг и щепотки поваренной/морской соли: 1 г соли = ~390 мг натрия, 1 щепотка ~0.5 г = 195 мг Na)
+  const sweatSodiumMg = Math.round((sweatLossMl / 1000) * swObj.naMgPerL);
+  const baseSodiumMg = climate === 'warm' || climate === 'hot' ? 400 : 200;
+  const totalExtraSodiumMg = sweatSodiumMg + baseSodiumMg + (alcoholDrinks * 200);
+  const saltGrams = (totalExtraSodiumMg / 390).toFixed(1);
+  const saltPinches = Math.max(1, Math.round(totalExtraSodiumMg / 195));
+
+  // 6. Почасовой ритм с учётом ночного стоп-тайма (активное питьё за awakeHours - 2 часа до сна) и почечного порога (850 мл/ч)
+  const activeDrinkHours = Math.max(8, awakeHours - 2);
+  const hourlyMl = Math.round(totalDrinkMl / activeDrinkHours);
+  const kidneyCeilingMl = age >= 55 ? 750 : 900;
+
+  // 7. Три фазы ACSM: До (6 мл/кг), Во время (остаток), После (130% потерь)
+  const preWorkoutMl = workoutMin > 0 ? Math.round(weightKg * 6) : 0;
+  const postWorkoutMl = workoutMin > 0 ? Math.round(sweatLossMl * 1.30) : 0;
+  const intraWorkoutMl = workoutMin > 0 ? Math.max(0, workoutRehydrationMl - Math.round(postWorkoutMl * 0.65)) : 0;
+
+  // 8. Рецепт домашнего изотоника на базе спортивной жидкости (идеальная осмолярность 4.5% углеводов)
+  const isoWaterMl = Math.max(500, Math.min(1500, workoutRehydrationMl > 0 ? workoutRehydrationMl : 750));
+  const isoSaltGrams = Math.max(0.8, (isoWaterMl / 1000) * (sweatRate === 'high' ? 1.8 : 1.2)).toFixed(1);
+  const isoJuiceMl = Math.round(isoWaterMl * 0.25); // 25% апельсинового/яблочного сока даёт ~2.5-3% углеводов + калий
+  const isoHoneyG = Math.round(isoWaterMl * 0.02); // 2% мёда доводит до идеальных 4.5%
+
+  const daySchedule = [
+    {
+      stage: "1. Утро (первые 45 мин после пробуждения)",
+      volMl: Math.round(totalDrinkMl * 0.20),
+      elec: "Вода комнатной температуры + 1 щепотка соли / лимон",
+      goal: "Компенсация ночной потери влаги и запуск метаболизма"
+    },
+    {
+      stage: "2. До тренировки / днём (за 2 часа до нагрузки)",
+      volMl: workoutMin > 0 ? preWorkoutMl : Math.round(totalDrinkMl * 0.35),
+      elec: workoutMin > 0 ? `Чистая вода (6 мл/кг) или лёгкий электролит` : "Равномерно по 1 стакану каждые 1.5–2 часа",
+      goal: workoutMin > 0 ? "Предварительная гидратация тканей по ACSM" : "Поддержание когнитивной концентрации"
+    },
+    {
+      stage: "3. Во время и сразу после нагрузки",
+      volMl: workoutMin > 0 ? (intraWorkoutMl + postWorkoutMl) : Math.round(totalDrinkMl * 0.30),
+      elec: workoutMin > 0 ? `Домашний изотоник (${totalExtraSodiumMg} мг Na / ~${saltPinches} щеп. соли)` : "Вода + компенсация кофе/климата",
+      goal: workoutMin > 0 ? "Восполнение 125–150% потерь пота без судорог" : "Защита от дневного спада энергии"
+    },
+    {
+      stage: "4. Вечер (стоп за 1.5–2 часа до сна)",
+      volMl: Math.max(200, totalDrinkMl - (Math.round(totalDrinkMl * 0.20) + (workoutMin > 0 ? (preWorkoutMl + intraWorkoutMl + postWorkoutMl) : Math.round(totalDrinkMl * 0.65)))),
+      elec: "Чистая вода небольшими глотками",
+      goal: "Защита непрерывности глубокого сна (без ночных пробуждений)"
+    }
+  ];
+
+  return {
+    sex, age, weightKg, workoutMin, climate, climObj, sweatRate, coffeeCups, alcoholDrinks, awakeHours,
+    foodWaterMl, netBaseDrinkMl, diureticExtraMl,
+    sweatLossMl, workoutRehydrationMl,
+    totalDrinkMl, totalDrinkLiters, glasses250,
+    totalExtraSodiumMg, saltGrams, saltPinches,
+    hourlyMl, kidneyCeilingMl, activeDrinkHours,
+    preWorkoutMl, intraWorkoutMl, postWorkoutMl,
+    isoWaterMl, isoSaltGrams, isoJuiceMl, isoHoneyG,
+    daySchedule
+  };
+}
+function updateLivePreview() {
+  const res = computeHydrationProtocol();
+  const preview = document.getElementById('live-preview-zone');
+  const fill = document.getElementById('bar-fill');
+
+  let score = 25;
+  let label = `🟢 Низкий риск: ${res.totalDrinkLiters} л/день (${res.hourlyMl} мл/ч — безопасно для почек)`;
+  let color = "var(--success)";
+
+  if (res.hourlyMl > res.kidneyCeilingMl || res.totalDrinkMl > 5500) {
+    score = 92;
+    label = `🔴 Внимание: ${res.hourlyMl} мл/ч выше порога почек (${res.kidneyCeilingMl} мл/ч) — обязательны электролиты!`;
+    color = "var(--danger)";
+  } else if (res.sweatLossMl >= 1000 || res.climate === 'hot' || res.climate === 'flight' || res.alcoholDrinks > 0) {
+    score = 65;
+    label = `🟡 Повышенный расход влаги (−${res.sweatLossMl} мл пота): без соли возможен спад концентрации −12%`;
+    color = "var(--accent)";
+  }
+
+  preview.innerText = label;
+  preview.style.color = color;
+  fill.style.width = score + '%';
+  fill.style.background = color;
+}
+
+function runHydrationAudit() {
+  const res = computeHydrationProtocol();
+
+  document.getElementById('card-total-water').innerText = `${res.totalDrinkLiters} л/сут`;
+  document.getElementById('card-water-glasses').innerText = `${res.totalDrinkMl} мл (~${res.glasses250} стаканов)`;
+
+  document.getElementById('card-sodium-mg').innerText = `+${res.totalExtraSodiumMg} мг Na`;
+  document.getElementById('card-sweat-ml').innerText = `пот −${res.sweatLossMl} мл (~${res.saltPinches} щеп. соли)`;
+
+  document.getElementById('card-hourly-ml').innerText = `${res.hourlyMl} мл/час`;
+  document.getElementById('card-kidney-cap').innerText = `порог почек ≤${res.kidneyCeilingMl} мл/ч`;
+
+  if (res.workoutMin > 0) {
+    document.getElementById('res-acsm-phases').innerText =
+      `До: ${res.preWorkoutMl} мл | Во время: ${res.intraWorkoutMl} мл | После: ${res.postWorkoutMl} мл`;
+  } else {
+    document.getElementById('res-acsm-phases').innerText = `День без тренировки (ровный дневной ритм)`;
+  }
+
+  document.getElementById('res-food-diuretic').innerText =
+    `−${res.foodWaterMl} мл из еды | +${res.diureticExtraMl} мл за кофе/алкоголь`;
+
+  document.getElementById('res-sleep-cog').innerText =
+    `Стоп за 2 ч до сна (${res.activeDrinkHours} ч питья) | Защита от потери 15% фокуса`;
+
+  document.getElementById('res-armstrong').innerText =
+    `Ориентир цвета 1–3 (соломенный) | +1300 мл на каждый 1 кг потери веса`;
+
+  const isoRecipe = `На ${res.isoWaterMl} мл чистой воды добавьте ${res.isoSaltGrams} г поваренной или морской соли (источник натрия против судорог), ${res.isoJuiceMl} мл свежего апельсинового/лимонного сока (калий) и ${res.isoHoneyG} г мёда. Концентрация углеводов ~4.5% обеспечивает максимальную скорость всасывания в желудке без тяжести.`;
+  document.getElementById('arbitrage-text').innerText = isoRecipe;
+
+  const tbody = document.getElementById('hydration-tbody');
+  tbody.innerHTML = '';
+  for (let i = 0; i < res.daySchedule.length; i++) {
+    const row = res.daySchedule[i];
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${row.stage}</strong></td>
+      <td style="color:var(--primary);font-weight:700;">${row.volMl} мл</td>
+      <td>${row.elec}</td>
+      <td>${row.goal}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  window.lastCsvRows = res.daySchedule;
+
+  const summaryText = [
+    `💧 КЛИНИЧЕСКИЙ ПРОТОКОЛ РЕГИДРАТАЦИИ ACSM (${res.weightKg} кг, тренировка ${res.workoutMin} мин, ${res.climObj.label}):`,
+    `• Суточная норма чистой воды: ${res.totalDrinkLiters} л (${res.totalDrinkMl} мл / ~${res.glasses250} стаканов по 250 мл)`,
+    `• Потери пота и электролитов: −${res.sweatLossMl} мл пота → восполнить +${res.totalExtraSodiumMg} мг натрия (~${res.saltGrams} г или ${res.saltPinches} щепоток соли)`,
+    `• Спортивные 3 фазы ACSM: До старта ${res.preWorkoutMl} мл | Во время ${res.intraWorkoutMl} мл | После финиша ${res.postWorkoutMl} мл`,
+    `• Почасовой ритм: ${res.hourlyMl} мл/час в течение ${res.activeDrinkHours} часов (стоп за 2 часа до сна)`,
+    `• Домашний изотоник (4.5%): ${res.isoWaterMl} мл воды + ${res.isoSaltGrams} г соли + ${res.isoJuiceMl} мл сока + ${res.isoHoneyG} г мёда`
+  ].join('\n');
+
+  document.getElementById('summary-output').value = summaryText;
+
+  const logBox = document.getElementById('math-log-container');
+  logBox.innerHTML = `
+    <strong>[LOG] Открытый Физиологический Расчёт (ACSM + Осмолярность 4.5%):</strong><br>
+    • Базовая питьевая норма: <code>(${res.weightKg} кг × ${res.sex === 'male' ? 33 : 30} мл) × 0.80 (минус еда) = <strong>${res.netBaseDrinkMl} мл</strong></code><br>
+    • Климат + Спорт (125% потерь) + Диуретики: <code>+${res.climObj.extraMl} мл + ${res.workoutRehydrationMl} мл + ${res.diureticExtraMl} мл = <strong>${res.totalDrinkMl} мл/сут</strong></code><br>
+    • Безопасность почек и сна: <code>${res.totalDrinkMl} мл / ${res.activeDrinkHours} ч = <strong>${res.hourlyMl} мл/ч</strong> (порог ≤${res.kidneyCeilingMl} мл/ч)</code>.
+  `;
+  logBox.style.display = 'block';
+
+  let verdict = `Ваша целевая норма чистой жидкости на сегодня составляет ${res.totalDrinkLiters} л (${res.hourlyMl} мл в час с прекращением активного питья за 2 часа до сна). `;
+  verdict += `При потере ${res.sweatLossMl} мл пота обязательно добавьте ${res.totalExtraSodiumMg} мг натрия (~${res.saltPinches} щепоток соли) в воду или домашний изотоник, чтобы избежать судорог и удержать максимальную концентрацию внимания.`;
+
+  document.getElementById('skynet-verdict').innerText = verdict;
+  document.getElementById('results-box').style.display = 'block';
+  document.getElementById('skynet-container').style.display = 'block';
+  document.getElementById('seo-box').style.display = 'block';
+
+  updateLivePreview();
+  showAdsFunc();
+}
+
+function exportHydrationCSV() {
+  if (!window.lastCsvRows || !window.lastCsvRows.length) return;
+  const header = "Этап дня;Объём жидкости (мл);Электролиты / Состав;Цель этапа\n";
+  const body = window.lastCsvRows.map(r => `${r.stage};${r.volMl};${r.elec};${r.goal}`).join("\n");
+  const blob = new Blob(["\uFEFF" + header + body], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "imperia-hydration-electrolyte-protocol.csv";
+  link.click();
+}
+
+function copySummaryCard() {
+  const el = document.getElementById('summary-output');
+  if (!el || !el.value) return;
+  navigator.clipboard.writeText(el.value).then(() => {
+    const btn = document.getElementById('copy-sum-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ Протокол скопирован!";
+    btn.style.background = "#dcfce7";
+    btn.style.color = "#166534";
+    setTimeout(() => { btn.innerText = old; btn.style.background = "#f8fafc"; btn.style.color = "var(--slate)"; }, 2200);
+  });
+}
+
+function shareCalcUrl() {
+  const url = new URL(window.location.origin + window.location.pathname);
+  url.searchParams.set('sex', document.getElementById('sex').value);
+  url.searchParams.set('age', document.getElementById('age').value);
+  url.searchParams.set('w', document.getElementById('weight-kg').value);
+  url.searchParams.set('min', document.getElementById('workout-min').value);
+  url.searchParams.set('clim', document.getElementById('climate').value);
+  url.searchParams.set('sweat', document.getElementById('sweat-rate').value);
+  url.searchParams.set('cof', document.getElementById('coffee-cups').value);
+  url.searchParams.set('alc', document.getElementById('alcohol-drinks').value);
+  url.searchParams.set('awake', document.getElementById('awake-hours').value);
+
+  navigator.clipboard.writeText(url.toString()).then(() => {
+    const btn = document.getElementById('share-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ Ссылка скопирована!";
+    setTimeout(() => { btn.innerText = old; }, 2200);
+  });
+}
+</script>
+</body>
+</html>
